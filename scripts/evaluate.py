@@ -22,11 +22,16 @@ RESULTS_DIR = PROJECT_ROOT / "results"
 RESULTS_DIR.mkdir(exist_ok=True)
 
 
-def safe_reset(env):
+def safe_reset(env, seed=None): # updated safe_reset for tuning
+                                # to handle both Gym and Gymnasium reset styles, and to allow optional seeding for reproducibility
     """
     Works with both Gym and Gymnasium reset styles.
     """
-    out = env.reset()
+    if seed is None:
+        out = env.reset()
+    else:
+        out = env.reset(seed=seed)
+
     if isinstance(out, tuple):
         return out[0]
     return out
@@ -52,19 +57,23 @@ def safe_step(env, action):
         raise ValueError("Unexpected env.step() return format.")
 
 
-def run_policy(env, policy, n_episodes=10, is_sb3_model=False):
+def run_policy(env, policy, episode_seeds, is_sb3_model=False): # updated run_policy for tuning
+                                                                # to handle both Stable-Baselines3 models and custom baseline policies, 
+                                                                # using the same episode seeds for fair comparison. Returns a dictionary of evaluation metrics.
     """
     Runs either:
     - a Stable-Baselines3 PPO model, or
     - a baseline policy object with .predict(obs)
+
+    using the exact same per-episode seeds for fair comparison.
     """
 
     episode_rewards = []
     episode_energy_costs = []
     episode_violation_rates = []
 
-    for ep in range(n_episodes):
-        obs = safe_reset(env)
+    for ep_seed in episode_seeds:
+        obs = safe_reset(env, seed=ep_seed)
         done = False
 
         total_reward = 0.0
@@ -78,6 +87,7 @@ def run_policy(env, policy, n_episodes=10, is_sb3_model=False):
             else:
                 action = policy.predict(obs)
 
+            action = int(action)
             obs, reward, done, info = safe_step(env, action)
 
             total_reward += float(reward)
@@ -97,7 +107,7 @@ def run_policy(env, policy, n_episodes=10, is_sb3_model=False):
         "avg_energy_cost": float(np.mean(episode_energy_costs)),
         "std_energy_cost": float(np.std(episode_energy_costs)),
         "comfort_violation_rate": float(np.mean(episode_violation_rates)),
-        "episodes": int(n_episodes),
+        "episodes": int(len(episode_seeds)),
     }
 
     return metrics
@@ -146,14 +156,17 @@ def save_results(results_dict):
     return csv_path, md_path, df
 
 
-def main():
-    model_path = PROJECT_ROOT / "models" / "ppo_hvac.zip"
+def main(): # updated main for tuning to load the PPO model, run evaluations for both PPO and baseline using the same episode seeds, and save results to CSV and Markdown.
+    model_path = PROJECT_ROOT / "models" / "ppo_hvac_multiseed_1m.zip"
 
     if not model_path.exists():
         raise FileNotFoundError(
             f"Could not find PPO model at: {model_path}\n"
             "Update model_path in scripts/evaluate.py to match your saved model."
         )
+
+    # Same exact episodes for both PPO and baseline
+    episode_seeds = [100, 101, 102, 103, 104, 105, 106, 107, 108, 109]
 
     # Create fresh evaluation environments
     env_ppo = HVACEnv()
@@ -166,10 +179,10 @@ def main():
     baseline = RuleBasedBaseline(comfort_band=1.0)
 
     print("Running PPO evaluation...")
-    ppo_metrics = run_policy(env_ppo, ppo_model, n_episodes=10, is_sb3_model=True)
+    ppo_metrics = run_policy(env_ppo, ppo_model, episode_seeds, is_sb3_model=True)
 
     print("Running baseline evaluation...")
-    baseline_metrics = run_policy(env_baseline, baseline, n_episodes=10, is_sb3_model=False)
+    baseline_metrics = run_policy(env_baseline, baseline, episode_seeds, is_sb3_model=False)
 
     results = {
         "PPO": ppo_metrics,

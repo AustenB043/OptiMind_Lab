@@ -95,7 +95,9 @@ class HVACEnv(gym.Env):
         elif indoor_next > self.comfort_high:
             comfort_penalty = indoor_next - self.comfort_high
 
-        reward = -(energy_cost + 1.0 * comfort_penalty)
+        comfort_violation = 1 if comfort_penalty > 0.0 else 0
+
+        reward = -(energy_cost + 1.0 * comfort_penalty) # Tuned comfort penalty weight to 1.0 to prioritize comfort more in training
 
         # Added only because task #5 needs comfort violation rate
         comfort_violation = 1 if comfort_penalty > 0.0 else 0

@@ -2,14 +2,14 @@
 
 | method   |   avg_total_reward |   std_total_reward |   avg_energy_cost |   std_energy_cost |   comfort_violation_rate |   episodes |
 |:---------|-------------------:|-------------------:|------------------:|------------------:|-------------------------:|-----------:|
-| PPO      |           -190.264 |           113.154  |           58.7044 |           24.2219 |                   0.7125 |         10 |
-| Baseline |           -150.063 |            90.5037 |           76      |           38.1241 |                   0.675  |         10 |
+| PPO      |           -139.279 |           111.985  |           38.1197 |           21.467  |                   0.6365 |         10 |
+| Baseline |           -124.907 |            89.2155 |           75.7744 |           38.7427 |                   0.4573 |         10 |
 
 ## Summary
 
-- PPO average total reward: **-190.2638**
-- Baseline average total reward: **-150.0632**
-- PPO average energy cost: **58.7044**
-- Baseline average energy cost: **76.0000**
-- PPO comfort violation rate: **71.25%**
-- Baseline comfort violation rate: **67.50%**
+- PPO average total reward: **-139.2790**
+- Baseline average total reward: **-124.9075**
+- PPO average energy cost: **38.1197**
+- Baseline average energy cost: **75.7744**
+- PPO comfort violation rate: **63.65%**
+- Baseline comfort violation rate: **45.73%**

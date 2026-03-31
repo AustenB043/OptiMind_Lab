@@ -19,3 +19,7 @@ logs/
 # IDE files
 .metals/
 .vscode/
+
+# dont need these were used as tests for tuning 
+ppo_hvac_occ500k.zip 
+ppo_hvac_occ500k_soft.zip
